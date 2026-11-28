@@ -11,13 +11,6 @@ import { summarizeObserverEvents } from "./features/memory/summarizeObserverEven
 import { useSceneMemory } from "./features/memory/useSceneMemory";
 import type { ManualAnnotation } from "./features/memory/types";
 
-const objects = [
-  { name: "keyboard", score: 0.98 },
-  { name: "mouse", score: 0.96 },
-  { name: "cell phone", score: 0.94 },
-  { name: "bottle", score: 0.89 },
-];
-
 type CameraStatus = "initializing" | "active" | "denied" | "unsupported" | "error";
 
 export default function App() {
@@ -36,46 +29,24 @@ export default function App() {
   const [annotations, setAnnotations] = useState<ManualAnnotation[]>([]);
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null);
   const [dragRect, setDragRect] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
-<<<<<<< HEAD
   const { status: detectorStatus, predictions, error: detectorError, motionDetected } = useObjectDetector(videoRef);
-
-  const displayedObjects =
-    detectorStatus === "loading"
-      ? objects
-      : predictions.map((prediction) => ({ name: prediction.className, score: prediction.score }));
-
-=======
-  const { status: detectorStatus, predictions, error: detectorError } = useObjectDetector(videoRef);
   const { customAliases, setCustomAlias, removeCustomAlias, clearCustomAliases, exportCustomAliases, importCustomAliases } = useCustomAliases();
   const { snapshots, events, createSnapshot, addEvents, clearMemory, exportMemory, importMemory } = useSceneMemory();
   const observerSummary = summarizeObserverEvents(events);
 
-  const displayedObjects =
-    predictions.length > 0
-      ? predictions.map((prediction) => {
-          const alias = getObjectAlias(prediction.className, customAliases);
-          return {
-            name: alias.canonicalName,
-            score: prediction.score,
-            displayName: alias.displayName,
-            spanishName: alias.spanishName,
-            systemRole: alias.systemRole,
-          };
-        })
-      : objects.map((object) => {
-          const alias = getObjectAlias(object.name, customAliases);
-          return {
-            ...object,
-            name: alias.canonicalName,
-            displayName: alias.displayName,
-            spanishName: alias.spanishName,
-            systemRole: alias.systemRole,
-          };
-        });
+  const displayedObjects = predictions.map((prediction) => {
+    const alias = getObjectAlias(prediction.className, customAliases);
+    return {
+      name: alias.canonicalName,
+      score: prediction.score,
+      displayName: alias.displayName,
+      spanishName: alias.spanishName,
+      systemRole: alias.systemRole,
+    };
+  });
 
   const aliasTargets = Array.from(new Set(["cell phone", ...displayedObjects.map((object) => object.name), ...Object.keys(customAliases)]));
   const customAliasEntries = Object.entries(customAliases);
->>>>>>> 759e686e475a11fa506553b3e5ae360587ba0a1e
   const detectorStateLabel =
     detectorStatus === "loading"
       ? "Loading detector..."
